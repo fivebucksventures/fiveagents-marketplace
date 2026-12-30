@@ -80,8 +80,9 @@ Only process clips for platforms where the matching env var is set (`${BRAND}_ZE
 ## Step 2 — Download video
 
 ```bash
-python3 -m pip install yt-dlp --break-system-packages -q
-python3 -m yt_dlp -o "tmp/{brand}/source_video.%(ext)s" "{youtube_url}"
+python3 -m venv tmp/venv
+tmp/venv/bin/python -m pip install "yt-dlp==2026.12.12" -q
+tmp/venv/bin/python -m yt_dlp -o "tmp/{brand}/source_video.%(ext)s" "{youtube_url}"
 ```
 
 ---
@@ -91,15 +92,15 @@ python3 -m yt_dlp -o "tmp/{brand}/source_video.%(ext)s" "{youtube_url}"
 For each clip in the schedule:
 
 ```bash
-pip install ffmpeg-python --break-system-packages -q
+tmp/venv/bin/python -m pip install "ffmpeg-python==0.2.0" -q
 ffmpeg -i tmp/{brand}/source_video.mp4 -ss {start_time} -to {end_time} -c copy tmp/{brand}/clip_{n}_{platform}.mp4
 ```
 
 If exact timestamps are not in the schedule, use the `Moment to Clip` description to identify the segment. Use Whisper transcription if needed:
 
 ```bash
-python3 -m pip install openai-whisper --break-system-packages -q
-python3 -m whisper tmp/{brand}/source_video.mp4 --output_dir tmp/{brand}/ --output_format srt
+tmp/venv/bin/python -m pip install "openai-whisper==20250625" -q
+tmp/venv/bin/python -m whisper tmp/{brand}/source_video.mp4 --output_dir tmp/{brand}/ --output_format srt
 ```
 
 Match the described moment against the transcript to find the timestamp.
