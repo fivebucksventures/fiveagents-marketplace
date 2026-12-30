@@ -532,6 +532,16 @@ For each missing section header in `brand.md`, append it without rewriting exist
 
 ### 3f. Env vars (only the missing ones)
 
+**First, keep the settings file out of git.** Before writing any value, add `.claude/settings.local.json` to the project folder's `.gitignore` (this creates the file if there is none, and adds the line only once):
+
+```bash
+touch .gitignore
+grep -qxF '.claude/settings.local.json' .gitignore || printf '\n.claude/settings.local.json\n' >> .gitignore
+git ls-files --error-unmatch .claude/settings.local.json 2>/dev/null
+```
+
+If the last command prints the path, git already tracks the file and `.gitignore` does not protect it: stop, tell the user, and have them remove it from git and replace any key that was committed.
+
 For each missing required env var, ask the user for the value and append/update `.claude/settings.local.json` under `env`. Preserve all existing keys — never overwrite the file wholesale.
 
 For missing `{BRAND}_ZERNIO_FB/IG/LI/TT/TW`: re-run the Zernio MCP tools `profiles_list` + `accounts_list` to auto-discover. (`_TT` = TikTok, `_TW` = Twitter/X — organic publishing IDs needed by `video-repurposer` for YouTube-First clip publishing; skip any platform not connected to Zernio.)
