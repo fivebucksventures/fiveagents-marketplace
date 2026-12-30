@@ -1767,6 +1767,16 @@ Two things worth saying to the user up front:
 - **If a skill later fails with `auth/insufficient-scope`**, the key is missing that capability. Fix: regenerate the key at the same page with the box ticked, then re-run this step to re-store it.
 - **The key can expire** — the page offers an expiry and **defaults to 90 days**. If tools start failing with `auth/key-expired`, generate a fresh key. Choose "No expiry" if the brand runs unattended automations and you don't want to revisit this.
 
+**First, keep the settings file out of git.** Before writing any key, add `.claude/settings.local.json` to the project folder's `.gitignore` (this creates the file if there is none, and adds the line only once):
+
+```bash
+touch .gitignore
+grep -qxF '.claude/settings.local.json' .gitignore || printf '\n.claude/settings.local.json\n' >> .gitignore
+git ls-files --error-unmatch .claude/settings.local.json 2>/dev/null
+```
+
+If the last command prints the path, git already tracks the file and `.gitignore` does not protect it: stop, tell the user, and have them remove it from git and replace any key that was committed.
+
 **Save ALL keys to `.claude/settings.local.json`:**
 
 For every key the user provides in Step 7b (including `FIVEAGENTS_API_KEY`, `GEMINI_API_KEY`, `SLACK_NOTIFY_USER`, `REPORT_EMAIL`, and any optional keys), save it to `.claude/settings.local.json` under the `"env"` object using the exact env var name shown in the tables above. This is required — all skills read credentials from env vars at runtime. (Zernio needs no key — it's an OAuth connector; DataforSEO's `DATAFORSEO_LOGIN`/`DATAFORSEO_PASSWORD` are captured here and also entered into the DataforSEO connector's Basic Auth.)
